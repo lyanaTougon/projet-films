@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { HexColorPicker } from "react-colorful";
 import "./admin.css";
 
 const API_URL = "http://localhost:5000";
@@ -173,14 +174,18 @@ function Admin() {
     ...emptyMovie,
   });
 
-  const [editingMovieId, setEditingMovieId] = useState(null);
-  const [showMovieForm, setShowMovieForm] = useState(false);
+  const [editingMovieId, setEditingMovieId] =
+    useState(null);
+
+  const [showMovieForm, setShowMovieForm] =
+    useState(false);
 
   // ==========================================================
   // UPLOAD
   // ==========================================================
 
-  const [uploadingImage, setUploadingImage] = useState("");
+  const [uploadingImage, setUploadingImage] =
+    useState("");
 
   // ==========================================================
   // MESSAGES
@@ -420,6 +425,17 @@ function Admin() {
   }
 
   // ==========================================================
+  // CHANGER UNE COULEUR
+  // ==========================================================
+
+  function handleColorChange(fieldName, color) {
+    setMovieForm((ancienFormulaire) => ({
+      ...ancienFormulaire,
+      [fieldName]: color,
+    }));
+  }
+
+  // ==========================================================
   // UPLOAD IMAGE
   // ==========================================================
 
@@ -430,7 +446,6 @@ function Admin() {
       return;
     }
 
-    // Vérification image
     if (!file.type.startsWith("image/")) {
       setMessage(
         "Veuillez sélectionner une image."
@@ -566,8 +581,6 @@ function Admin() {
       trailer: movie.trailer || "",
       background: movie.background || "",
 
-      // IMPORTANT
-      // On récupère les couleurs existantes
       carousel_color_1:
         movie.carousel_color_1 ||
         "#111111",
@@ -630,13 +643,15 @@ function Admin() {
 
     setMessage("");
 
-    // Vérification titre
+    // --------------------------------------------------------
+    // VÉRIFICATIONS
+    // --------------------------------------------------------
+
     if (!movieForm.title.trim()) {
       setMessage("Le titre est obligatoire.");
       return;
     }
 
-    // Vérification synopsis
     if (!movieForm.synopsis.trim()) {
       setMessage(
         "Le synopsis est obligatoire."
@@ -657,9 +672,9 @@ function Admin() {
     const movieId =
       editingMovieId;
 
-    // ========================================================
+    // --------------------------------------------------------
     // DONNÉES ENVOYÉES AU BACKEND
-    // ========================================================
+    // --------------------------------------------------------
 
     const movieData = {
       title: movieForm.title.trim(),
@@ -682,18 +697,22 @@ function Admin() {
 
       trailer: movieForm.trailer.trim(),
 
-      background: movieForm.background.trim(),
+      background:
+        movieForm.background.trim(),
 
-      // ======================================================
       // COULEURS DU CAROUSEL
-      // ======================================================
-
       carousel_color_1:
-        movieForm.carousel_color_1 || "#111111",
+        movieForm.carousel_color_1 ||
+        "#111111",
 
       carousel_color_2:
-        movieForm.carousel_color_2 || "#333333",
+        movieForm.carousel_color_2 ||
+        "#333333",
     };
+
+    // --------------------------------------------------------
+    // DEBUG
+    // --------------------------------------------------------
 
     console.log(
       "===================================="
@@ -719,6 +738,10 @@ function Admin() {
       "===================================="
     );
 
+    // --------------------------------------------------------
+    // URL ET MÉTHODE
+    // --------------------------------------------------------
+
     const url = isEditing
       ? `${API_URL}/api/admin/movies/${movieId}`
       : `${API_URL}/api/admin/movies`;
@@ -728,6 +751,10 @@ function Admin() {
       : "POST";
 
     setLoading(true);
+
+    // --------------------------------------------------------
+    // UNE SEULE BOUCLE TRY / CATCH / FINALLY
+    // --------------------------------------------------------
 
     try {
       const response = await fetch(url, {
@@ -755,12 +782,21 @@ function Admin() {
         return;
       }
 
+      // ------------------------------------------------------
+      // FILM RETOURNÉ PAR LE SERVEUR
+      // ------------------------------------------------------
+
       const serverMovie =
         getMovieFromResponse(data);
 
-      // ======================================================
+      console.log(
+        "Film enregistré en base :",
+        serverMovie
+      );
+
+      // ------------------------------------------------------
       // AJOUT
-      // ======================================================
+      // ------------------------------------------------------
 
       if (!isEditing) {
         const newMovie =
@@ -779,16 +815,16 @@ function Admin() {
         );
       }
 
-      // ======================================================
+      // ------------------------------------------------------
       // MODIFICATION
-      // ======================================================
+      // ------------------------------------------------------
 
       else {
         setMovies((liste) =>
           liste.map((movie) => {
             if (
-              Number(movie.id) !==
-              Number(movieId)
+              String(movie.id) !==
+              String(movieId)
             ) {
               return movie;
             }
@@ -810,17 +846,17 @@ function Admin() {
         );
       }
 
-      // ======================================================
+      // ------------------------------------------------------
       // PRÉVENIR LES AUTRES PAGES
-      // ======================================================
+      // ------------------------------------------------------
 
       window.dispatchEvent(
         new Event("moviesChanged")
       );
 
-      // ======================================================
+      // ------------------------------------------------------
       // FERMER LE FORMULAIRE
-      // ======================================================
+      // ------------------------------------------------------
 
       setMovieForm({
         ...emptyMovie,
@@ -830,12 +866,11 @@ function Admin() {
 
       setShowMovieForm(false);
 
-      // ======================================================
-      // RECHARGER LES DONNÉES DEPUIS LE SERVEUR
-      // ======================================================
+      // ------------------------------------------------------
+      // RECHARGER DEPUIS LE SERVEUR
+      // ------------------------------------------------------
 
       await loadMovies();
-
     } catch (error) {
       console.error(
         "Erreur sauvegarde contenu :",
@@ -868,8 +903,8 @@ function Admin() {
     setMovies((liste) =>
       liste.filter(
         (movie) =>
-          Number(movie.id) !==
-          Number(id)
+          String(movie.id) !==
+          String(id)
       )
     );
 
@@ -924,8 +959,8 @@ function Admin() {
 
       if (
         editingMovieId !== null &&
-        Number(editingMovieId) ===
-          Number(id)
+        String(editingMovieId) ===
+          String(id)
       ) {
         setShowMovieForm(false);
         setEditingMovieId(null);
@@ -968,7 +1003,6 @@ function Admin() {
     return (
       <div className="admin-page">
         <div className="admin-container">
-
           <h1>
             👑 Administration
           </h1>
@@ -988,7 +1022,6 @@ function Admin() {
           >
             Se connecter
           </button>
-
         </div>
       </div>
     );
@@ -998,7 +1031,6 @@ function Admin() {
     return (
       <div className="admin-page">
         <div className="admin-container">
-
           <h1>
             🚫 Accès refusé
           </h1>
@@ -1017,7 +1049,6 @@ function Admin() {
           >
             Retour à l'accueil
           </button>
-
         </div>
       </div>
     );
@@ -1029,7 +1060,6 @@ function Admin() {
 
   return (
     <div className="admin-page">
-
       <div className="admin-container">
 
         {/* ==================================================
@@ -1037,7 +1067,6 @@ function Admin() {
         ================================================== */}
 
         <div className="admin-header">
-
           <div>
             <h2>
               🎬 Administration WatchNext
@@ -1058,7 +1087,6 @@ function Admin() {
           >
             🔄 Actualiser
           </button>
-
         </div>
 
         {/* ==================================================
@@ -1078,7 +1106,6 @@ function Admin() {
         <div className="admin-movies-box">
 
           <div className="admin-movies-header">
-
             <div>
               <h2>
                 🎬 Films et séries
@@ -1097,7 +1124,6 @@ function Admin() {
             >
               ➕ Ajouter un contenu
             </button>
-
           </div>
 
           {/* ==================================================
@@ -1108,7 +1134,6 @@ function Admin() {
             <div className="movie-form-box">
 
               <div className="movie-form-header">
-
                 <div>
                   <h2>
                     {editingMovieId
@@ -1129,7 +1154,6 @@ function Admin() {
                 >
                   ✕
                 </button>
-
               </div>
 
               <form
@@ -1142,7 +1166,6 @@ function Admin() {
                 ================================================== */}
 
                 <div className="form-group">
-
                   <label htmlFor="movie-title">
                     Titre *
                   </label>
@@ -1156,7 +1179,6 @@ function Admin() {
                     onChange={handleMovieChange}
                     required
                   />
-
                 </div>
 
                 {/* ==================================================
@@ -1164,7 +1186,6 @@ function Admin() {
                 ================================================== */}
 
                 <div className="form-group">
-
                   <label htmlFor="movie-type">
                     Type *
                   </label>
@@ -1183,7 +1204,6 @@ function Admin() {
                       📺 Série
                     </option>
                   </select>
-
                 </div>
 
                 {/* ==================================================
@@ -1191,7 +1211,6 @@ function Admin() {
                 ================================================== */}
 
                 <div className="form-group">
-
                   <label htmlFor="movie-genre">
                     🎭 Genre
                   </label>
@@ -1204,7 +1223,6 @@ function Admin() {
                     value={movieForm.genre}
                     onChange={handleMovieChange}
                   />
-
                 </div>
 
                 {/* ==================================================
@@ -1212,7 +1230,6 @@ function Admin() {
                 ================================================== */}
 
                 <div className="form-group">
-
                   <label htmlFor="movie-synopsis">
                     Synopsis *
                   </label>
@@ -1226,7 +1243,6 @@ function Admin() {
                     onChange={handleMovieChange}
                     required
                   />
-
                 </div>
 
                 {/* ==================================================
@@ -1276,27 +1292,67 @@ function Admin() {
 
                   {/* COULEUR 1 */}
 
-                  <div className="form-group">
+                  <div className="form-group color-picker-group">
 
-                    <label htmlFor="movie-color-1">
+                    <label>
                       🎨 Couleur carousel 1
                     </label>
 
-                    <div className="color-input">
+                    <div className="color-picker-container">
 
-                      <input
-                        id="movie-color-1"
-                        name="carousel_color_1"
-                        type="color"
-                        value={
-                          movieForm.carousel_color_1
+                      <HexColorPicker
+                        color={
+                          movieForm.carousel_color_1 ||
+                          "#111111"
                         }
-                        onChange={handleMovieChange}
+                        onChange={(color) =>
+                          handleColorChange(
+                            "carousel_color_1",
+                            color
+                          )
+                        }
                       />
 
-                      <span>
-                        {movieForm.carousel_color_1}
-                      </span>
+                      <div className="color-picker-value">
+
+                        <div
+                          className="color-preview"
+                          style={{
+                            backgroundColor:
+                              movieForm.carousel_color_1 ||
+                              "#111111",
+                          }}
+                        />
+
+                        <input
+                          type="text"
+                          value={
+                            movieForm.carousel_color_1 ||
+                            "#111111"
+                          }
+                          onChange={(event) => {
+                            let value =
+                              event.target.value;
+
+                            if (
+                              !value.startsWith("#")
+                            ) {
+                              value = `#${value}`;
+                            }
+
+                            setMovieForm(
+                              (ancienFormulaire) => ({
+                                ...ancienFormulaire,
+                                carousel_color_1:
+                                  value,
+                              })
+                            );
+                          }}
+                          maxLength="7"
+                          placeholder="#111111"
+                        />
+
+                      </div>
 
                     </div>
 
@@ -1304,27 +1360,67 @@ function Admin() {
 
                   {/* COULEUR 2 */}
 
-                  <div className="form-group">
+                  <div className="form-group color-picker-group">
 
-                    <label htmlFor="movie-color-2">
+                    <label>
                       🎨 Couleur carousel 2
                     </label>
 
-                    <div className="color-input">
+                    <div className="color-picker-container">
 
-                      <input
-                        id="movie-color-2"
-                        name="carousel_color_2"
-                        type="color"
-                        value={
-                          movieForm.carousel_color_2
+                      <HexColorPicker
+                        color={
+                          movieForm.carousel_color_2 ||
+                          "#333333"
                         }
-                        onChange={handleMovieChange}
+                        onChange={(color) =>
+                          handleColorChange(
+                            "carousel_color_2",
+                            color
+                          )
+                        }
                       />
 
-                      <span>
-                        {movieForm.carousel_color_2}
-                      </span>
+                      <div className="color-picker-value">
+
+                        <div
+                          className="color-preview"
+                          style={{
+                            backgroundColor:
+                              movieForm.carousel_color_2 ||
+                              "#333333",
+                          }}
+                        />
+
+                        <input
+                          type="text"
+                          value={
+                            movieForm.carousel_color_2 ||
+                            "#333333"
+                          }
+                          onChange={(event) => {
+                            let value =
+                              event.target.value;
+
+                            if (
+                              !value.startsWith("#")
+                            ) {
+                              value = `#${value}`;
+                            }
+
+                            setMovieForm(
+                              (ancienFormulaire) => ({
+                                ...ancienFormulaire,
+                                carousel_color_2:
+                                  value,
+                              })
+                            );
+                          }}
+                          maxLength="7"
+                          placeholder="#333333"
+                        />
+
+                      </div>
 
                     </div>
 
@@ -1347,8 +1443,8 @@ function Admin() {
                     style={{
                       background: `linear-gradient(
                         135deg,
-                        ${movieForm.carousel_color_1},
-                        ${movieForm.carousel_color_2}
+                        ${movieForm.carousel_color_1 || "#111111"},
+                        ${movieForm.carousel_color_2 || "#333333"}
                       )`,
                     }}
                   >
@@ -1456,7 +1552,6 @@ function Admin() {
                 </div>
 
               </form>
-
             </div>
           )}
 
@@ -1467,11 +1562,9 @@ function Admin() {
           {loadingMovies ? (
 
             <div className="admin-empty">
-
               <p>
                 Chargement des films et séries...
               </p>
-
             </div>
 
           ) : movies.length === 0 ? (
@@ -1606,8 +1699,6 @@ function Admin() {
                         </span>
                       )}
 
-                      {/* COULEURS */}
-
                       {movie.carousel_color_1 &&
                         movie.carousel_color_2 && (
                           <span>
@@ -1667,7 +1758,6 @@ function Admin() {
           <div className="admin-users-header">
 
             <div>
-
               <h2>
                 👥 Utilisateurs
               </h2>
@@ -1675,7 +1765,6 @@ function Admin() {
               <p>
                 Gestion des comptes WatchNext.
               </p>
-
             </div>
 
             <span>
@@ -1687,21 +1776,17 @@ function Admin() {
           {loadingUsers ? (
 
             <div className="admin-empty">
-
               <p>
                 Chargement des utilisateurs...
               </p>
-
             </div>
 
           ) : users.length === 0 ? (
 
             <div className="admin-empty">
-
               <p>
                 Aucun utilisateur trouvé.
               </p>
-
             </div>
 
           ) : (

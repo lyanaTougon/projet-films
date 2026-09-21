@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import "./series.css";
 
 // ============================================================
@@ -34,26 +33,54 @@ function getImagePath(path) {
 }
 
 // ============================================================
+// NORMALISATION DES NOTES
+// ============================================================
+
+function normalizeRating(rating) {
+  const value = Math.max(
+    0,
+    Math.min(5, Number(rating) || 0)
+  );
+
+  return Math.round(value * 2) / 2;
+}
+
+// ============================================================
 // AFFICHAGE DES ÉTOILES
 // ============================================================
 
 function Stars({ rating }) {
-  const roundedRating = Math.round(rating * 2) / 2;
-
-  const fullStars = Math.floor(roundedRating);
-
-  const halfStar = roundedRating % 1 !== 0;
-
-  const emptyStars =
-    5 - fullStars - (halfStar ? 1 : 0);
+  const value = normalizeRating(rating);
 
   return (
-    <span className="rating-stars">
-      {"★".repeat(fullStars)}
+    <span
+      className="rating-stars"
+      aria-label={`Note ${value.toFixed(1)} sur 5`}
+    >
+      {Array.from({ length: 5 }, (_, index) => {
+        const starValue = value - index;
 
-      {halfStar && "½"}
+        let fill = 0;
 
-      {"☆".repeat(emptyStars)}
+        if (starValue >= 1) {
+          fill = 100;
+        } else if (starValue >= 0.5) {
+          fill = 50;
+        }
+
+        return (
+          <span
+            key={index}
+            className="rating-star"
+            style={{
+              "--star-fill": `${fill}%`,
+            }}
+            aria-hidden="true"
+          >
+            ★
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -65,16 +92,13 @@ function Stars({ rating }) {
 function Series() {
   const navigate = useNavigate();
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // ÉTATS
-  // ----------------------------------------------------------
+  // ==========================================================
 
   const [series, setSeries] = useState([]);
-
   const [search, setSearch] = useState("");
-
   const [genre, setGenre] = useState("Tous");
-
   const [ratings, setRatings] = useState({});
 
   const [loadingSeries, setLoadingSeries] =
@@ -83,9 +107,9 @@ function Series() {
   const [loadingRatings, setLoadingRatings] =
     useState(true);
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // RÉCUPÉRER LES SÉRIES DEPUIS POSTGRESQL
-  // ----------------------------------------------------------
+  // ==========================================================
 
   async function loadSeries() {
     try {
@@ -114,7 +138,7 @@ function Series() {
       }
 
       // ------------------------------------------------------
-      // ON GARDE UNIQUEMENT LES SÉRIES
+      // GARDER UNIQUEMENT LES SÉRIES
       // ------------------------------------------------------
 
       const seriesList = allMovies.filter((item) => {
@@ -141,9 +165,9 @@ function Series() {
     }
   }
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // CHARGEMENT INITIAL
-  // ----------------------------------------------------------
+  // ==========================================================
 
   useEffect(() => {
     let cancelled = false;
@@ -209,9 +233,9 @@ function Series() {
     };
   }, []);
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // RECHARGER APRÈS AJOUT / MODIFICATION / SUPPRESSION
-  // ----------------------------------------------------------
+  // ==========================================================
 
   useEffect(() => {
     function handleMoviesChanged() {
@@ -231,9 +255,9 @@ function Series() {
     };
   }, []);
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // RÉCUPÉRER LES MOYENNES DES NOTES
-  // ----------------------------------------------------------
+  // ==========================================================
 
   useEffect(() => {
     let cancelled = false;
@@ -323,9 +347,9 @@ function Series() {
     };
   }, [series]);
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // GENRES
-  // ----------------------------------------------------------
+  // ==========================================================
 
   const genres = [
     "Tous",
@@ -336,9 +360,9 @@ function Series() {
     ),
   ];
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // FILTRAGE
-  // ----------------------------------------------------------
+  // ==========================================================
 
   const filteredSeries = series.filter((item) => {
     const title = String(item.title || "");
@@ -354,9 +378,9 @@ function Series() {
     return matchesSearch && matchesGenre;
   });
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // TOP 5 DES SÉRIES
-  // ----------------------------------------------------------
+  // ==========================================================
 
   const topSeries = [...series]
     .filter((item) => {
@@ -375,9 +399,9 @@ function Series() {
     })
     .slice(0, 5);
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // AFFICHAGE
-  // ----------------------------------------------------------
+  // ==========================================================
 
   return (
     <div className="series-page">
@@ -387,7 +411,6 @@ function Series() {
       ====================================================== */}
 
       <div className="series-header">
-
         <h1>
           Toutes les séries 📺
         </h1>
@@ -395,7 +418,6 @@ function Series() {
         <p>
           Retrouvez toutes les séries disponibles sur WatchNext.
         </p>
-
       </div>
 
       {/* ======================================================
@@ -405,7 +427,6 @@ function Series() {
       <div className="series-filters">
 
         <div className="series-search">
-
           <input
             type="text"
             placeholder="Rechercher une série..."
@@ -414,7 +435,6 @@ function Series() {
               setSearch(event.target.value)
             }
           />
-
         </div>
 
         <div className="series-genre">
@@ -430,7 +450,6 @@ function Series() {
               setGenre(event.target.value)
             }
           >
-
             {genres.map((item) => (
               <option
                 key={item}
@@ -439,11 +458,9 @@ function Series() {
                 {item}
               </option>
             ))}
-
           </select>
 
         </div>
-
       </div>
 
       {/* ======================================================
@@ -451,8 +468,8 @@ function Series() {
       ====================================================== */}
 
       {loadingSeries ? (
-        <div className="series-no-results">
 
+        <div className="series-no-results">
           <h2>
             Chargement des séries... 📺
           </h2>
@@ -460,19 +477,19 @@ function Series() {
           <p>
             Récupération des séries depuis WatchNext.
           </p>
-
         </div>
+
       ) : (
+
         <>
+
           {/* ==================================================
               NOMBRE DE RÉSULTATS
           ================================================== */}
 
           <div className="series-count">
-
             {filteredSeries.length} série
             {filteredSeries.length > 1 ? "s" : ""}
-
           </div>
 
           {/* ==================================================
@@ -488,7 +505,15 @@ function Series() {
                 const rating =
                   ratings[item.id];
 
+                const displayRating =
+                  rating
+                    ? normalizeRating(
+                        rating.average
+                      )
+                    : 0;
+
                 return (
+
                   <div
                     className="series-card"
                     key={item.id}
@@ -545,14 +570,14 @@ function Series() {
 
                             <Stars
                               rating={
-                                rating.average
+                                displayRating
                               }
                             />
 
                           </div>
 
                           <strong>
-                            {rating.average.toFixed(
+                            {displayRating.toFixed(
                               1
                             )}{" "}
                             / 5
@@ -590,7 +615,6 @@ function Series() {
                       </button>
 
                     </div>
-
                   </div>
                 );
               })}
@@ -614,6 +638,7 @@ function Series() {
               </p>
 
             </div>
+
           )}
 
           {/* ==================================================
@@ -645,7 +670,13 @@ function Series() {
                       const rating =
                         ratings[item.id];
 
+                      const displayRating =
+                        normalizeRating(
+                          rating.average
+                        );
+
                       return (
+
                         <div
                           className="top-rated-card"
                           key={item.id}
@@ -702,12 +733,12 @@ function Series() {
 
                               <Stars
                                 rating={
-                                  rating.average
+                                  displayRating
                                 }
                               />
 
                               <strong>
-                                {rating.average.toFixed(
+                                {displayRating.toFixed(
                                   1
                                 )}{" "}
                                 / 5
@@ -733,7 +764,6 @@ function Series() {
                   )}
 
                 </div>
-
               </section>
             )}
 

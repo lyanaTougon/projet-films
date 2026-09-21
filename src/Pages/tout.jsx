@@ -5,6 +5,10 @@ import "./tout.css";
 const API_URL = "http://localhost:5000";
 const BASE_URL = import.meta.env.BASE_URL;
 
+/* ============================================================
+   IMAGE
+============================================================ */
+
 function getImagePath(path) {
   if (!path) {
     return "";
@@ -24,46 +28,80 @@ function getImagePath(path) {
   return `${BASE_URL}${path.replace(/^\/+/, "")}`;
 }
 
+/* ============================================================
+   ÉTOILES - AFFICHAGE DE LA MOYENNE
+   Les notes sont affichées par 0,5 :
+   1 ⭐
+   1,5 ⭐
+   2 ⭐
+   2,5 ⭐
+   etc.
+============================================================ */
+
 function Stars({ rating }) {
-  const value = Number(rating || 0);
-  const fullStars = Math.floor(value);
-  const halfStar = value - fullStars >= 0.5;
-  const emptyStars =
-    5 - fullStars - (halfStar ? 1 : 0);
+  // On limite la note entre 0 et 5
+  let value = Math.max(0, Math.min(5, Number(rating) || 0));
+
+  // On arrondit à 0,5
+  value = Math.round(value * 2) / 2;
 
   return (
-    <span className="tout-stars">
-      {"★".repeat(fullStars)}
-      {halfStar && "★"}
-      {"☆".repeat(emptyStars)}
+    <span
+      className="tout-stars"
+      aria-label={`Note ${value.toFixed(1)} sur 5`}
+    >
+      {Array.from({ length: 5 }, (_, index) => {
+        const starValue = value - index;
+
+        let fill = 0;
+
+        if (starValue >= 1) {
+          fill = 100;
+        } else if (starValue >= 0.5) {
+          fill = 50;
+        }
+
+        return (
+          <span
+            key={index}
+            className="tout-star"
+            style={{
+              "--star-fill": `${fill}%`,
+            }}
+            aria-hidden="true"
+          >
+            ★
+          </span>
+        );
+      })}
     </span>
   );
 }
+
+/* ============================================================
+   PAGE TOUT
+============================================================ */
 
 function Tout() {
   const navigate = useNavigate();
 
   const [movies, setMovies] = useState([]);
   const [ratings, setRatings] = useState({});
-
   const [search, setSearch] = useState("");
   const [type, setType] = useState("Tous");
   const [genre, setGenre] = useState("Tous");
-
   const [loading, setLoading] = useState(true);
 
-  // ==========================================================
-  // CHARGEMENT DES FILMS ET SÉRIES
-  // ==========================================================
+  /* ==========================================================
+     CHARGEMENT DES FILMS ET SÉRIES
+  ========================================================== */
 
   useEffect(() => {
     let cancelled = false;
 
     async function fetchMovies() {
       try {
-        const response = await fetch(
-          `${API_URL}/api/movies`
-        );
+        const response = await fetch(`${API_URL}/api/movies`);
 
         if (!response.ok) {
           throw new Error(
@@ -107,18 +145,16 @@ function Tout() {
     };
   }, []);
 
-  // ==========================================================
-  // RECHARGEMENT APRÈS MODIFICATION ADMIN
-  // ==========================================================
+  /* ==========================================================
+     RECHARGEMENT APRÈS MODIFICATION ADMIN
+  ========================================================== */
 
   useEffect(() => {
     let cancelled = false;
 
     async function reloadMovies() {
       try {
-        const response = await fetch(
-          `${API_URL}/api/movies`
-        );
+        const response = await fetch(`${API_URL}/api/movies`);
 
         if (!response.ok) {
           return;
@@ -162,9 +198,9 @@ function Tout() {
     };
   }, []);
 
-  // ==========================================================
-  // CHARGEMENT DES NOTES
-  // ==========================================================
+  /* ==========================================================
+     CHARGEMENT DES NOTES
+  ========================================================== */
 
   useEffect(() => {
     let cancelled = false;
@@ -198,13 +234,9 @@ function Tout() {
             return {
               id: movie.id,
               average:
-                Number(
-                  data.average_rating
-                ) || 0,
+                Number(data.average_rating) || 0,
               count:
-                Number(
-                  data.rating_count
-                ) || 0,
+                Number(data.rating_count) || 0,
             };
           } catch (error) {
             console.error(
@@ -242,9 +274,9 @@ function Tout() {
     };
   }, [movies]);
 
-  // ==========================================================
-  // GENRES DISPONIBLES
-  // ==========================================================
+  /* ==========================================================
+     GENRES DISPONIBLES
+  ========================================================== */
 
   const genres = [
     "Tous",
@@ -255,14 +287,12 @@ function Tout() {
     ),
   ];
 
-  // ==========================================================
-  // NORMALISATION DU TYPE
-  // ==========================================================
+  /* ==========================================================
+     NORMALISATION DU TYPE
+  ========================================================== */
 
   function getMovieType(movie) {
-    const movieType = String(
-      movie.type || ""
-    )
+    const movieType = String(movie.type || "")
       .trim()
       .toLowerCase();
 
@@ -273,90 +303,70 @@ function Tout() {
     return "Série";
   }
 
-  // ==========================================================
-  // FILTRAGE
-  // ==========================================================
+  /* ==========================================================
+     FILTRAGE
+  ========================================================== */
 
-  const filteredMovies = movies.filter(
-    (movie) => {
-      const movieTitle = String(
-        movie.title || ""
-      ).toLowerCase();
+  const filteredMovies = movies.filter((movie) => {
+    const movieTitle = String(movie.title || "")
+      .toLowerCase();
 
-      const movieGenre = String(
-        movie.genre || ""
-      );
+    const movieGenre = String(movie.genre || "");
 
-      const movieType =
-        getMovieType(movie);
+    const movieType = getMovieType(movie);
 
-      const matchesSearch =
-        movieTitle.includes(
-          search.toLowerCase()
-        );
+    const matchesSearch = movieTitle.includes(
+      search.toLowerCase()
+    );
 
-      const matchesType =
-        type === "Tous" ||
-        movieType === type;
+    const matchesType =
+      type === "Tous" || movieType === type;
 
-      const matchesGenre =
-        genre === "Tous" ||
-        movieGenre === genre;
+    const matchesGenre =
+      genre === "Tous" || movieGenre === genre;
 
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesGenre
-      );
-    }
-  );
+    return (
+      matchesSearch &&
+      matchesType &&
+      matchesGenre
+    );
+  });
 
-  // ==========================================================
-  // COMPTEURS
-  // ==========================================================
+  /* ==========================================================
+     COMPTEURS
+  ========================================================== */
 
   const filmCount = movies.filter(
-    (movie) =>
-      getMovieType(movie) === "Film"
+    (movie) => getMovieType(movie) === "Film"
   ).length;
 
   const seriesCount = movies.filter(
-    (movie) =>
-      getMovieType(movie) === "Série"
+    (movie) => getMovieType(movie) === "Série"
   ).length;
 
-  // ==========================================================
-  // AFFICHAGE
-  // ==========================================================
+  /* ==========================================================
+     AFFICHAGE
+  ========================================================== */
 
   return (
     <main className="tout-page">
 
-      {/* ====================================================
-          TITRE
-      ==================================================== */}
+      {/* TITRE */}
 
       <section className="tout-header">
-
-        <h1>
-          Tout 🎬
-        </h1>
+        <h1>Tout 🎬</h1>
 
         <p>
           Découvrez tous les films et séries
           disponibles sur WatchNext.
         </p>
-
       </section>
 
-      {/* ====================================================
-          FILTRES
-      ==================================================== */}
+      {/* FILTRES */}
 
       <section className="tout-filters">
 
         <div className="tout-search">
-
           <input
             type="text"
             value={search}
@@ -365,11 +375,9 @@ function Tout() {
             }
             placeholder="Rechercher un film ou une série..."
           />
-
         </div>
 
         <div className="tout-select">
-
           <label htmlFor="type-filter">
             Type
           </label>
@@ -381,7 +389,6 @@ function Tout() {
               setType(event.target.value)
             }
           >
-
             <option value="Tous">
               Tous
             </option>
@@ -393,13 +400,10 @@ function Tout() {
             <option value="Série">
               Séries
             </option>
-
           </select>
-
         </div>
 
         <div className="tout-select">
-
           <label htmlFor="genre-filter">
             Genre
           </label>
@@ -411,7 +415,6 @@ function Tout() {
               setGenre(event.target.value)
             }
           >
-
             {genres.map((item) => (
               <option
                 key={item}
@@ -420,46 +423,32 @@ function Tout() {
                 {item}
               </option>
             ))}
-
           </select>
-
         </div>
 
       </section>
 
-      {/* ====================================================
-          COMPTEUR
-      ==================================================== */}
+      {/* COMPTEUR */}
 
       {!loading && (
         <div className="tout-result">
-
           <strong>
             {filteredMovies.length}
           </strong>
 
           <span>
             contenu
-            {filteredMovies.length > 1
-              ? "s"
-              : ""}{" "}
+            {filteredMovies.length > 1 ? "s" : ""}{" "}
             trouvé
-            {filteredMovies.length > 1
-              ? "s"
-              : ""}
+            {filteredMovies.length > 1 ? "s" : ""}
           </span>
-
         </div>
       )}
 
-      {/* ====================================================
-          CHARGEMENT
-      ==================================================== */}
+      {/* CHARGEMENT */}
 
       {loading ? (
-
         <div className="tout-message">
-
           <h2>
             Chargement... 🎬
           </h2>
@@ -468,15 +457,8 @@ function Tout() {
             Les films et séries sont en cours
             de chargement.
           </p>
-
         </div>
-
       ) : filteredMovies.length === 0 ? (
-
-        /* ==================================================
-           AUCUN RÉSULTAT
-           ================================================== */
-
         <div className="tout-message">
 
           <h2>
@@ -500,17 +482,12 @@ function Tout() {
           </button>
 
         </div>
-
       ) : (
-
-        /* ==================================================
-           GRILLE
-           ================================================== */
+        /* GRILLE */
 
         <section className="tout-grid">
 
           {filteredMovies.map((movie) => {
-
             const movieRating =
               ratings[movie.id];
 
@@ -524,14 +501,11 @@ function Tout() {
               getMovieType(movie);
 
             return (
-
               <article
                 className="tout-card"
                 key={movie.id}
                 onClick={() =>
-                  navigate(
-                    `/film/${movie.id}`
-                  )
+                  navigate(`/film/${movie.id}`)
                 }
               >
 
@@ -540,29 +514,21 @@ function Tout() {
                 <div className="tout-image">
 
                   {movie.poster ? (
-
                     <img
-                      src={getImagePath(
-                        movie.poster
-                      )}
+                      src={getImagePath(movie.poster)}
                       alt={movie.title}
                       draggable="false"
                     />
-
                   ) : (
-
                     <div className="tout-no-image">
                       🎬
                     </div>
-
                   )}
 
                   <span className="tout-type">
-
                     {movieType === "Film"
                       ? "🎬 Film"
                       : "📺 Série"}
-
                   </span>
 
                 </div>
@@ -583,7 +549,6 @@ function Tout() {
                   {/* NOTE */}
 
                   {count > 0 ? (
-
                     <div className="tout-rating">
 
                       <Stars
@@ -600,15 +565,10 @@ function Tout() {
                       </span>
 
                     </div>
-
                   ) : (
-
                     <div className="tout-rating tout-no-rating">
-
                       ☆ Aucune note
-
                     </div>
-
                   )}
 
                   <button
@@ -627,62 +587,49 @@ function Tout() {
                 </div>
 
               </article>
-
             );
           })}
 
         </section>
-
       )}
 
-      {/* ====================================================
-          RÉSUMÉ
-      ==================================================== */}
+      {/* RÉSUMÉ */}
 
-      {!loading &&
-        movies.length > 0 && (
+      {!loading && movies.length > 0 && (
+        <section className="tout-summary">
 
-          <section className="tout-summary">
+          <div className="tout-summary-item">
+            <strong>
+              {movies.length}
+            </strong>
 
-            <div className="tout-summary-item">
+            <span>
+              Contenus
+            </span>
+          </div>
 
-              <strong>
-                {movies.length}
-              </strong>
+          <div className="tout-summary-item">
+            <strong>
+              {filmCount}
+            </strong>
 
-              <span>
-                Contenus
-              </span>
+            <span>
+              Films
+            </span>
+          </div>
 
-            </div>
+          <div className="tout-summary-item">
+            <strong>
+              {seriesCount}
+            </strong>
 
-            <div className="tout-summary-item">
+            <span>
+              Séries
+            </span>
+          </div>
 
-              <strong>
-                {filmCount}
-              </strong>
-
-              <span>
-                Films
-              </span>
-
-            </div>
-
-            <div className="tout-summary-item">
-
-              <strong>
-                {seriesCount}
-              </strong>
-
-              <span>
-                Séries
-              </span>
-
-            </div>
-
-          </section>
-
-        )}
+        </section>
+      )}
 
     </main>
   );

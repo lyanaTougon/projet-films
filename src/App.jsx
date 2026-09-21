@@ -281,14 +281,13 @@ function Carousel({ movies }) {
 
   const current = hasMovies
     ? movies[
-        Math.min(
-          index,
-          movies.length - 1
-        )
+        Math.min(index, movies.length - 1)
       ]
     : null;
 
-  // Préchargement des images
+  // ============================================================
+  // PRÉCHARGEMENT DES IMAGES
+  // ============================================================
 
   useEffect(() => {
     if (!hasMovies) {
@@ -306,28 +305,56 @@ function Carousel({ movies }) {
 
       const image = new Image();
 
-      image.src =
-        getImagePath(imagePath);
+      image.src = getImagePath(imagePath);
     });
   }, [movies, hasMovies]);
 
-  // Fond selon le contenu
+  // ============================================================
+  // FOND DE LA PAGE
+  // ============================================================
 
   useEffect(() => {
     if (!current) {
       return;
     }
 
-    document.body.style.background =
-      current.background ||
-      "#c5c4c4";
+    const color1 =
+      current.carousel_color_1;
+
+    const color2 =
+      current.carousel_color_2;
+
+    // Si les couleurs existent dans PostgreSQL
+    if (color1 && color2) {
+      document.body.style.background = `
+        linear-gradient(
+          to bottom,
+          ${color1},
+          ${color2}
+        )
+      `;
+    } else if (current.background) {
+      // Ancien système conservé pour éviter un fond noir
+      document.body.style.background =
+        current.background;
+    } else {
+      // Fond par défaut
+      document.body.style.background =
+        "#c5c4c4";
+    }
+
+    document.body.style.backgroundAttachment =
+      "fixed";
 
     return () => {
       document.body.style.background = "";
+      document.body.style.backgroundAttachment = "";
     };
   }, [current]);
 
-  // Slide précédent
+  // ============================================================
+  // SLIDE PRÉCÉDENT
+  // ============================================================
 
   function previousSlide() {
     setIndex((oldIndex) => {
@@ -339,14 +366,13 @@ function Carousel({ movies }) {
     });
   }
 
-  // Slide suivant
+  // ============================================================
+  // SLIDE SUIVANT
+  // ============================================================
 
   function nextSlide() {
     setIndex((oldIndex) => {
-      if (
-        oldIndex ===
-        movies.length - 1
-      ) {
+      if (oldIndex === movies.length - 1) {
         return 0;
       }
 
@@ -354,16 +380,16 @@ function Carousel({ movies }) {
     });
   }
 
-  // Voir détail
+  // ============================================================
+  // VOIR PLUS
+  // ============================================================
 
   function voirPlus() {
     if (!current) {
       return;
     }
 
-    navigate(
-      `/film/${current.id}`
-    );
+    navigate(`/film/${current.id}`);
   }
 
   if (!hasMovies || !current) {
@@ -374,15 +400,42 @@ function Carousel({ movies }) {
     current.banner ||
     current.poster;
 
+  // ============================================================
+  // FOND DU SLIDE
+  // ============================================================
+
+  let carouselBackground;
+
+  if (
+    current.carousel_color_1 &&
+    current.carousel_color_2
+  ) {
+    carouselBackground = `
+      linear-gradient(
+        to bottom,
+        ${current.carousel_color_1},
+        ${current.carousel_color_2}
+      )
+    `;
+  } else if (current.background) {
+    carouselBackground =
+      current.background;
+  } else {
+    carouselBackground =
+      "#969696";
+  }
+
+  // ============================================================
+  // AFFICHAGE
+  // ============================================================
+
   return (
     <div className="carousel">
 
       <div
         className="carousel-slide"
         style={{
-          background:
-            current.background ||
-            "#969696",
+          background: carouselBackground,
         }}
       >
 
@@ -390,9 +443,7 @@ function Carousel({ movies }) {
 
         {imagePath ? (
           <img
-            src={getImagePath(
-              imagePath
-            )}
+            src={getImagePath(imagePath)}
             alt={current.title}
             draggable="false"
           />
@@ -470,9 +521,7 @@ function Carousel({ movies }) {
                 onClick={() =>
                   setIndex(movieIndex)
                 }
-                aria-label={
-                  `Afficher ${movie.title}`
-                }
+                aria-label={`Afficher ${movie.title}`}
               />
             )
           )}

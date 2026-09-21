@@ -1200,6 +1200,102 @@
   display: none;
 }
 
+/* ============================================================
+   SÉLECTEUR DE COULEUR REACT-COLORFUL
+============================================================ */
+
+.color-picker-group {
+  min-width: 0;
+}
+
+.color-picker-container {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.color-picker-container .react-colorful {
+  width: 100%;
+  height: 220px;
+}
+
+.color-picker-container .react-colorful__saturation {
+  border-radius: 10px;
+}
+
+.color-picker-container .react-colorful__hue {
+  margin-top: 12px;
+  height: 16px;
+  border-radius: 8px;
+}
+
+.color-picker-value {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.color-preview {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-sizing: border-box;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.color-picker-value input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+
+  background: rgba(255, 255, 255, 0.045);
+  color: white;
+
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 600;
+
+  outline: none;
+}
+
+.color-picker-value input:focus {
+  border-color: rgba(157, 105, 235, 0.65);
+
+  box-shadow:
+    0 0 0 3px rgba(139, 92, 246, 0.08);
+}
+
+@media (max-width: 700px) {
+  .color-picker-container {
+    padding: 15px;
+  }
+
+  .color-picker-container .react-colorful {
+    height: 200px;
+  }
+
+  .color-picker-value {
+    gap: 10px;
+  }
+
+  .color-preview {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+}
+
 
 /* ============================================================
    RESPONSIVE TABLETTE

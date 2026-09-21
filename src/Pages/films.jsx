@@ -34,21 +34,49 @@ function getImagePath(path) {
 
 // ============================================================
 // AFFICHAGE DES ÉTOILES
+//
+// Même système que Tout.jsx
+// Les moyennes sont affichées par demi-étoile.
 // ============================================================
 
 function Stars({ rating }) {
-  const roundedRating = Math.round(rating * 2) / 2;
-  const fullStars = Math.floor(roundedRating);
-  const halfStar = roundedRating % 1 !== 0;
+  let value = Math.max(
+    0,
+    Math.min(5, Number(rating) || 0)
+  );
 
-  const emptyStars =
-    5 - fullStars - (halfStar ? 1 : 0);
+  // Arrondi à la demi-étoile
+  value = Math.round(value * 2) / 2;
 
   return (
-    <span className="rating-stars">
-      {"★".repeat(fullStars)}
-      {halfStar && "½"}
-      {"☆".repeat(emptyStars)}
+    <span
+      className="rating-stars"
+      aria-label={`Note ${value.toFixed(1)} sur 5`}
+    >
+      {Array.from({ length: 5 }, (_, index) => {
+        const starValue = value - index;
+
+        let fill = 0;
+
+        if (starValue >= 1) {
+          fill = 100;
+        } else if (starValue >= 0.5) {
+          fill = 50;
+        }
+
+        return (
+          <span
+            key={index}
+            className="rating-star"
+            style={{
+              "--star-fill": `${fill}%`,
+            }}
+            aria-hidden="true"
+          >
+            ★
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -68,11 +96,15 @@ function Films() {
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("Tous");
   const [ratings, setRatings] = useState({});
-  const [loadingMovies, setLoadingMovies] = useState(true);
-  const [loadingRatings, setLoadingRatings] = useState(true);
+
+  const [loadingMovies, setLoadingMovies] =
+    useState(true);
+
+  const [loadingRatings, setLoadingRatings] =
+    useState(true);
 
   // ----------------------------------------------------------
-  // RÉCUPÉRER LES FILMS DEPUIS POSTGRESQL
+  // RÉCUPÉRER LES FILMS
   // ----------------------------------------------------------
 
   async function loadMovies() {
@@ -91,8 +123,6 @@ function Films() {
 
       const data = await response.json();
 
-      // Le backend peut renvoyer directement un tableau
-      // ou un objet contenant movies/results.
       let allMovies = [];
 
       if (Array.isArray(data)) {
@@ -104,7 +134,7 @@ function Films() {
       }
 
       // ------------------------------------------------------
-      // ON GARDE UNIQUEMENT LES FILMS
+      // UNIQUEMENT LES FILMS
       // ------------------------------------------------------
 
       const filmList = allMovies.filter((movie) => {
@@ -194,7 +224,7 @@ function Films() {
   }, []);
 
   // ----------------------------------------------------------
-  // RECHARGER APRÈS AJOUT / MODIFICATION / SUPPRESSION
+  // RECHARGER APRÈS MODIFICATION ADMIN
   // ----------------------------------------------------------
 
   useEffect(() => {
@@ -374,7 +404,8 @@ function Films() {
         </h1>
 
         <p>
-          Retrouvez tous les films disponibles sur WatchNext.
+          Retrouvez tous les films disponibles
+          sur WatchNext.
         </p>
       </div>
 
@@ -396,6 +427,7 @@ function Films() {
         </div>
 
         <div className="films-genre">
+
           <label htmlFor="genre">
             Genre :
           </label>
@@ -416,6 +448,7 @@ function Films() {
               </option>
             ))}
           </select>
+
         </div>
 
       </div>
@@ -426,6 +459,7 @@ function Films() {
 
       {loadingMovies ? (
         <div className="no-results">
+
           <h2>
             Chargement des films... 🎬
           </h2>
@@ -433,9 +467,11 @@ function Films() {
           <p>
             Récupération des films depuis WatchNext.
           </p>
+
         </div>
       ) : (
         <>
+
           {/* ==================================================
               NOMBRE DE RÉSULTATS
           ================================================== */}
@@ -450,13 +486,16 @@ function Films() {
           ================================================== */}
 
           {filteredMovies.length > 0 ? (
+
             <div className="films-grid">
 
               {filteredMovies.map((movie) => {
+
                 const rating =
                   ratings[movie.id];
 
                 return (
+
                   <div
                     className="film-card"
                     key={movie.id}
@@ -467,9 +506,7 @@ function Films() {
                     }
                   >
 
-                    {/* ==============================
-                        IMAGE
-                    ============================== */}
+                    {/* IMAGE */}
 
                     <img
                       src={getImagePath(
@@ -485,9 +522,7 @@ function Films() {
                       }}
                     />
 
-                    {/* ==============================
-                        INFORMATIONS
-                    ============================== */}
+                    {/* INFORMATIONS */}
 
                     <div className="film-card-info">
 
@@ -496,23 +531,25 @@ function Films() {
                       </h2>
 
                       <span>
-                        {movie.genre || "Genre non renseigné"}
+                        {movie.genre ||
+                          "Genre non renseigné"}
                       </span>
 
-                      {/* ============================
-                          NOTE MOYENNE
-                      ============================ */}
+                      {/* NOTE MOYENNE */}
 
                       {rating &&
                       rating.count > 0 ? (
+
                         <div className="film-rating">
 
                           <div className="film-rating-stars">
+
                             <Stars
                               rating={
                                 rating.average
                               }
                             />
+
                           </div>
 
                           <strong>
@@ -527,15 +564,16 @@ function Films() {
                           </small>
 
                         </div>
+
                       ) : (
+
                         <div className="film-rating no-rating">
                           ☆ Aucune note
                         </div>
+
                       )}
 
-                      {/* ============================
-                          BOUTON VOIR
-                      ============================ */}
+                      {/* BOUTON VOIR */}
 
                       <button
                         type="button"
@@ -551,25 +589,33 @@ function Films() {
                       </button>
 
                     </div>
+
                   </div>
+
                 );
               })}
 
             </div>
+
           ) : (
+
             /* =================================================
                AUCUN RÉSULTAT
             ================================================= */
 
             <div className="no-results">
+
               <h2>
                 Aucun film trouvé 😕
               </h2>
 
               <p>
-                Aucun film ne correspond à votre recherche.
+                Aucun film ne correspond
+                à votre recherche.
               </p>
+
             </div>
+
           )}
 
           {/* ==================================================
@@ -578,6 +624,7 @@ function Films() {
 
           {!loadingRatings &&
             topMovies.length > 0 && (
+
               <section className="top-rated-section">
 
                 <div className="top-rated-header">
@@ -587,7 +634,8 @@ function Films() {
                   </h2>
 
                   <p>
-                    Classement basé sur les notes de tous les utilisateurs.
+                    Classement basé sur les notes
+                    de tous les utilisateurs.
                   </p>
 
                 </div>
@@ -596,10 +644,12 @@ function Films() {
 
                   {topMovies.map(
                     (movie, index) => {
+
                       const rating =
                         ratings[movie.id];
 
                       return (
+
                         <div
                           className="top-rated-card"
                           key={movie.id}
@@ -610,27 +660,22 @@ function Films() {
                           }
                         >
 
-                          {/* ==========================
-                              CLASSEMENT
-                          ========================== */}
+                          {/* CLASSEMENT */}
 
                           <div className="top-position">
-                            {index === 0 &&
-                              "🥇"}
 
-                            {index === 1 &&
-                              "🥈"}
+                            {index === 0 && "🥇"}
 
-                            {index === 2 &&
-                              "🥉"}
+                            {index === 1 && "🥈"}
+
+                            {index === 2 && "🥉"}
 
                             {index > 2 &&
                               `${index + 1}️⃣`}
+
                           </div>
 
-                          {/* ==========================
-                              AFFICHE
-                          ========================== */}
+                          {/* AFFICHE */}
 
                           <img
                             src={getImagePath(
@@ -640,9 +685,7 @@ function Films() {
                             draggable="false"
                           />
 
-                          {/* ==========================
-                              INFORMATIONS
-                          ========================== */}
+                          {/* INFORMATIONS */}
 
                           <div className="top-rated-info">
 
@@ -668,22 +711,29 @@ function Films() {
                             </div>
 
                             <span className="rating-count">
+
                               {rating.count}{" "}
+
                               {rating.count > 1
                                 ? "votes"
                                 : "vote"}
+
                             </span>
 
                           </div>
 
                         </div>
+
                       );
                     }
                   )}
 
                 </div>
+
               </section>
+
             )}
+
         </>
       )}
 

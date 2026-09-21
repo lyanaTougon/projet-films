@@ -14,6 +14,7 @@ function getImagePath(path) {
     return "";
   }
 
+  // URL complète
   if (
     path.startsWith("http://") ||
     path.startsWith("https://")
@@ -21,11 +22,38 @@ function getImagePath(path) {
     return path;
   }
 
+  // Déjà avec le chemin GitHub Pages
   if (path.startsWith("/projet-films/")) {
     return path;
   }
 
+  // Image uploadée par l'admin
+  if (path.startsWith("/uploads/")) {
+    return `${API_URL}${path}`;
+  }
+
+  // Image présente dans public/images
+  if (path.startsWith("/images/")) {
+    return `${BASE_URL}${path.replace(/^\/+/, "")}`;
+  }
+
+  // Autre chemin
   return `${BASE_URL}${path.replace(/^\/+/, "")}`;
+}
+
+// ============================================================
+// BACKGROUND DYNAMIQUE
+// ============================================================
+
+function getMovieBackground(movie) {
+  const color1 = movie?.carousel_color_1 || "#111111";
+  const color2 = movie?.carousel_color_2 || "#333333";
+
+  return `linear-gradient(
+    to bottom,
+    ${color1},
+    ${color2}
+  )`;
 }
 
 // ============================================================
@@ -51,7 +79,6 @@ function Details({ movie: movieFromProps }) {
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [loadingFavorite, setLoadingFavorite] = useState(false);
-
   const [favoriteMessage, setFavoriteMessage] = useState("");
   const [favoriteMessageType, setFavoriteMessageType] = useState("");
 
@@ -62,7 +89,6 @@ function Details({ movie: movieFromProps }) {
   const [userRating, setUserRating] = useState(null);
   const [hoverRating, setHoverRating] = useState(0);
   const [loadingRating, setLoadingRating] = useState(false);
-
   const [ratingMessage, setRatingMessage] = useState("");
   const [ratingMessageType, setRatingMessageType] = useState("");
 
@@ -99,6 +125,11 @@ function Details({ movie: movieFromProps }) {
 
         const data = await response.json();
 
+        console.log(
+          "Film / série récupéré :",
+          data
+        );
+
         if (!cancelled) {
           setMovie(data);
           setCurrentImage(0);
@@ -120,6 +151,10 @@ function Details({ movie: movieFromProps }) {
     };
 
     loadMovie();
+
+    // ========================================================
+    // ÉCOUTER LES MODIFICATIONS DEPUIS L'ADMIN
+    // ========================================================
 
     const handleMoviesChanged = () => {
       loadMovie();
@@ -169,7 +204,9 @@ function Details({ movie: movieFromProps }) {
 
         const data = await response.json();
 
-        const favorites = Array.isArray(data.favorites)
+        const favorites = Array.isArray(
+          data.favorites
+        )
           ? data.favorites
           : [];
 
@@ -192,7 +229,7 @@ function Details({ movie: movieFromProps }) {
   }, [movie]);
 
   // ============================================================
-  // RÉCUPÉRER LA NOTE
+  // RÉCUPÉRER LA NOTE DE L'UTILISATEUR
   // ============================================================
 
   useEffect(() => {
@@ -220,7 +257,9 @@ function Details({ movie: movieFromProps }) {
 
         const data = await response.json();
 
-        const ratings = Array.isArray(data.ratings)
+        const ratings = Array.isArray(
+          data.ratings
+        )
           ? data.ratings
           : [];
 
@@ -231,7 +270,9 @@ function Details({ movie: movieFromProps }) {
         );
 
         if (ratingExists) {
-          setUserRating(Number(ratingExists.rating));
+          setUserRating(
+            Number(ratingExists.rating)
+          );
         } else {
           setUserRating(null);
         }
@@ -247,7 +288,7 @@ function Details({ movie: movieFromProps }) {
   }, [movie]);
 
   // ============================================================
-  // ARRIÈRE-PLAN
+  // ARRIÈRE-PLAN DYNAMIQUE
   // ============================================================
 
   useEffect(() => {
@@ -255,8 +296,11 @@ function Details({ movie: movieFromProps }) {
       return;
     }
 
+    const background =
+      getMovieBackground(movie);
+
     document.body.style.background =
-      movie.background || "#c5c4c4";
+      background;
 
     return () => {
       document.body.style.background = "";
@@ -410,7 +454,10 @@ function Details({ movie: movieFromProps }) {
         setFavoriteMessageType("success");
       }
     } catch (error) {
-      console.error("Erreur favori :", error);
+      console.error(
+        "Erreur favori :",
+        error
+      );
 
       setFavoriteMessage(
         "Impossible de contacter le serveur."
@@ -487,7 +534,10 @@ function Details({ movie: movieFromProps }) {
 
       setRatingMessageType("success");
     } catch (error) {
-      console.error("Erreur note :", error);
+      console.error(
+        "Erreur note :",
+        error
+      );
 
       setRatingMessage(
         "Impossible de contacter le serveur."
@@ -565,7 +615,10 @@ function Details({ movie: movieFromProps }) {
   // CALCUL DE LA NOTE AU SURVOL
   // ============================================================
 
-  const getRatingFromMouse = (event, star) => {
+  const getRatingFromMouse = (
+    event,
+    star
+  ) => {
     const rect =
       event.currentTarget.getBoundingClientRect();
 
@@ -599,7 +652,9 @@ function Details({ movie: movieFromProps }) {
   if (!movie) {
     return (
       <div className="film-detail">
-        <h2>Film ou série introuvable</h2>
+        <h2>
+          Film ou série introuvable
+        </h2>
 
         <button
           type="button"
@@ -613,13 +668,27 @@ function Details({ movie: movieFromProps }) {
   }
 
   // ============================================================
+  // BACKGROUND
+  // ============================================================
+
+  const movieBackground =
+    getMovieBackground(movie);
+
+  // ============================================================
   // AFFICHAGE
   // ============================================================
 
   return (
-    <div className="film-detail">
-
-      {/* RETOUR */}
+    <div
+      className="film-detail"
+      style={{
+        background: movieBackground,
+        minHeight: "100vh",
+      }}
+    >
+      {/* ======================================================
+          RETOUR
+      ====================================================== */}
 
       <button
         type="button"
@@ -629,11 +698,15 @@ function Details({ movie: movieFromProps }) {
         ← Retour
       </button>
 
-      {/* INFORMATIONS */}
+      {/* ======================================================
+          INFORMATIONS
+      ====================================================== */}
 
       <div className="film-detail-header">
 
-        {/* AFFICHE */}
+        {/* ====================================================
+            AFFICHE
+        ==================================================== */}
 
         <img
           className="film-detail-poster"
@@ -641,11 +714,17 @@ function Details({ movie: movieFromProps }) {
           alt={movie.title}
         />
 
+        {/* ====================================================
+            INFORMATIONS
+        ==================================================== */}
+
         <div className="film-detail-info">
 
           {/* TITRE */}
 
-          <h1>{movie.title}</h1>
+          <h1>
+            {movie.title}
+          </h1>
 
           {/* GENRE */}
 
@@ -659,7 +738,9 @@ function Details({ movie: movieFromProps }) {
             {movie.synopsis}
           </p>
 
-          {/* FAVORIS */}
+          {/* =================================================
+              FAVORIS
+          ================================================= */}
 
           <button
             type="button"
@@ -684,9 +765,12 @@ function Details({ movie: movieFromProps }) {
             <div
               className={`action-message ${favoriteMessageType}`}
             >
-              <p>{favoriteMessage}</p>
+              <p>
+                {favoriteMessage}
+              </p>
 
-              {favoriteMessageType === "login" && (
+              {favoriteMessageType ===
+                "login" && (
                 <button
                   type="button"
                   className="message-login-button"
@@ -698,63 +782,81 @@ function Details({ movie: movieFromProps }) {
             </div>
           )}
 
-          {/* NOTES */}
+          {/* =================================================
+              NOTES
+          ================================================= */}
 
           <div className="rating-section">
 
-            <h3>Ma note</h3>
+            <h3>
+              Ma note
+            </h3>
 
             <div className="stars">
 
-              {[1, 2, 3, 4, 5].map((star) => {
-                const currentRating =
-                  hoverRating !== 0
-                    ? hoverRating
-                    : userRating || 0;
+              {[1, 2, 3, 4, 5].map(
+                (star) => {
 
-                let starClass = "";
+                  const currentRating =
+                    hoverRating !== 0
+                      ? hoverRating
+                      : userRating || 0;
 
-                if (currentRating >= star) {
-                  starClass = "active";
-                } else if (
-                  currentRating >= star - 0.5
-                ) {
-                  starClass = "half";
+                  let starClass = "";
+
+                  if (
+                    currentRating >= star
+                  ) {
+                    starClass = "active";
+                  } else if (
+                    currentRating >=
+                    star - 0.5
+                  ) {
+                    starClass = "half";
+                  }
+
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      className={`star ${starClass}`}
+                      disabled={loadingRating}
+
+                      onMouseMove={(event) => {
+                        const rating =
+                          getRatingFromMouse(
+                            event,
+                            star
+                          );
+
+                        setHoverRating(
+                          rating
+                        );
+                      }}
+
+                      onMouseLeave={() => {
+                        setHoverRating(0);
+                      }}
+
+                      onClick={(event) => {
+                        const rating =
+                          getRatingFromMouse(
+                            event,
+                            star
+                          );
+
+                        handleRating(
+                          rating
+                        );
+                      }}
+
+                      aria-label={`Noter ${star} sur 5`}
+                    >
+                      ★
+                    </button>
+                  );
                 }
-
-                return (
-                  <button
-                    key={star}
-                    type="button"
-                    className={`star ${starClass}`}
-                    disabled={loadingRating}
-                    onMouseMove={(event) => {
-                      const rating =
-                        getRatingFromMouse(
-                          event,
-                          star
-                        );
-
-                      setHoverRating(rating);
-                    }}
-                    onMouseLeave={() => {
-                      setHoverRating(0);
-                    }}
-                    onClick={(event) => {
-                      const rating =
-                        getRatingFromMouse(
-                          event,
-                          star
-                        );
-
-                      handleRating(rating);
-                    }}
-                    aria-label={`Noter ${star} sur 5`}
-                  >
-                    ★
-                  </button>
-                );
-              })}
+              )}
 
               {/* SUPPRIMER LA NOTE */}
 
@@ -777,7 +879,8 @@ function Details({ movie: movieFromProps }) {
 
             {userRating !== null && (
               <p className="rating-text">
-                Ma note : {userRating}/5 ⭐
+                Ma note :{" "}
+                {Number(userRating).toFixed(1)}/5 ⭐
               </p>
             )}
 
@@ -787,9 +890,12 @@ function Details({ movie: movieFromProps }) {
               <div
                 className={`action-message ${ratingMessageType}`}
               >
-                <p>{ratingMessage}</p>
+                <p>
+                  {ratingMessage}
+                </p>
 
-                {ratingMessageType === "login" && (
+                {ratingMessageType ===
+                  "login" && (
                   <button
                     type="button"
                     className="message-login-button"
@@ -802,6 +908,7 @@ function Details({ movie: movieFromProps }) {
             )}
 
           </div>
+
         </div>
       </div>
 
@@ -813,7 +920,8 @@ function Details({ movie: movieFromProps }) {
         <section className="film-images-section">
 
           <h2>
-            Découvrez l'univers de {movie.title}
+            Découvrez l'univers de{" "}
+            {movie.title}
           </h2>
 
           <div className="film-images-carousel">
@@ -868,23 +976,25 @@ function Details({ movie: movieFromProps }) {
           {detailImages.length > 1 && (
             <div className="carousel-dots">
 
-              {detailImages.map((_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={`carousel-dot ${
-                    currentImage === index
-                      ? "active"
-                      : ""
-                  }`}
-                  onClick={() =>
-                    setCurrentImage(index)
-                  }
-                  aria-label={`Afficher l'image ${
-                    index + 1
-                  }`}
-                />
-              ))}
+              {detailImages.map(
+                (_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`carousel-dot ${
+                      currentImage === index
+                        ? "active"
+                        : ""
+                    }`}
+                    onClick={() =>
+                      setCurrentImage(index)
+                    }
+                    aria-label={`Afficher l'image ${
+                      index + 1
+                    }`}
+                  />
+                )
+              )}
 
             </div>
           )}
@@ -899,7 +1009,9 @@ function Details({ movie: movieFromProps }) {
       {movie.trailer && (
         <div className="film-detail-trailer">
 
-          <h2>Bande-annonce</h2>
+          <h2>
+            Bande-annonce
+          </h2>
 
           <div className="trailer-wrapper">
 

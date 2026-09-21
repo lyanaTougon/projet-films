@@ -22,5 +22,11 @@ J'ai donc opté pour une gestion manuelle des données via ma propre base Postgr
 
 **Piste d'évolution** : intégrer une API alternative ou revisiter TMDB si les conditions changent.
 
+## Authentification
+L'accès à l'interface d'administration est protégé par un système d'authentification :
+- Hashage des mots de passe avec **bcrypt** (jamais stocké en clair)
+- Génération d'un **token JWT** lors de la connexion, vérifié à chaque requête sur les routes protégées
+- Seuls les utilisateurs authentifiés peuvent ajouter, modifier ou supprimer du contenu
+
 ## Captures d'écran
 (capture d'écran à venir)

@@ -225,7 +225,7 @@
 }
 
 /* =========================================
-   ⭐ ÉTOILES
+   ⭐ ÉTOILES DE NOTATION
    ========================================= */
 
 .stars {
@@ -234,17 +234,32 @@
   gap: 0.15rem;
 }
 
-/* Une seule étoile complète */
+/* Une étoile */
 
 .star {
   position: relative;
-  background: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2.4rem;
+  height: 2.6rem;
+
+  padding: 0;
+  margin: 0;
+
   border: none;
+  background: transparent;
+
   color: rgba(255, 255, 255, 0.25);
+
+  font-family: Arial, sans-serif;
   font-size: 2.2rem;
   line-height: 1;
-  padding: 0.1rem;
+
   cursor: pointer;
+
   transition:
     color 0.15s ease,
     transform 0.15s ease;
@@ -254,21 +269,23 @@
 
 .star:hover {
   color: #ffd700;
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 
-/* ⭐ Étoile entièrement jaune */
+/* Étoile complète */
 
 .star.active {
   color: #ffd700;
+
   text-shadow:
     0 0 8px rgba(255, 215, 0, 0.25);
 }
 
-/* ⭐ Étoile à moitié jaune */
+/* Demi-étoile */
 
 .star.half {
   color: transparent;
+
   background: linear-gradient(
     to right,
     #ffd700 0%,
@@ -276,9 +293,12 @@
     rgba(255, 255, 255, 0.25) 50%,
     rgba(255, 255, 255, 0.25) 100%
   );
+
   -webkit-background-clip: text;
   background-clip: text;
+
   -webkit-text-fill-color: transparent;
+
   text-shadow: none;
 }
 
