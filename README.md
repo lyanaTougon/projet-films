@@ -8,17 +8,13 @@ Application web permettant de gérer une collection de films (ajout, modificatio
 - Système de notes/favoris
 
 ## Stack technique
-- **Backend** : Node.js, Express.js
+- **Backend** : Node.js, Express.js, JWT, bcrypt
 - **Base de données** : PostgreSQL
-- **Frontend** : React (JSX), HTML, CSS, Java, Vite
-- **Outils de développement** : Postman (requêtes HTTP), pgAdmin (gestion BDD)
+- **Frontend** : React (JSX), JavaScript, HTML, CSS, Vite
+- **Outils de développement** : Postman (tests de l'API), pgAdmin (gestion de la BDD), VS Code, Git
 
 ## Choix techniques
-J'ai testé l'API OMDb pour récupérer automatiquement les données des films. Les résultats obtenus présentaient plusieurs limites : synopsis uniquement en anglais (sans option de traduction), images en basse résolution, et incohérences dans le format des dates.
-
-J'ai également envisagé TMDB, dont les données sont plus complètes et disponibles en français, mais son processus de création de clé API impose de fournir des informations personnelles (nom, adresse, téléphone), ce que j'ai choisi de ne pas faire pour des raisons de confidentialité.
-
-J'ai donc opté pour une gestion manuelle des données via ma propre base PostgreSQL, ce qui m'a permis de travailler la modélisation et les relations de la base de données de A à Z.
+J’ai évalué l’API OMDb (synopsis en anglais uniquement, images basse résolution, formats de dates incohérents) et envisagé TMDB. J’ai choisi la saisie manuelle dans ma propre base PostgreSQL pour garder la maîtrise des données et travailler la modélisation de A à Z.
 
 **Piste d'évolution** : intégrer une API alternative ou revisiter TMDB si les conditions changent.
 
