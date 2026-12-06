@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import "./admin.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 // ============================================================
 // UTILISATEUR CONNECTÉ
@@ -31,39 +31,30 @@ function getSavedUser() {
 // IMAGE
 // ============================================================
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 function getImagePath(path) {
   if (!path) {
     return "";
   }
 
-  if (
-    path.startsWith("http://") ||
-    path.startsWith("https://")
-  ) {
+  if (path.startsWith("http://localhost:5000")) {
+    return path.replace("http://localhost:5000", API_URL);
+  }
+
+  if (path.startsWith("http://") || path.startsWith("https://")) {
     return path;
   }
 
-  // Image uploadée sur le backend
-  if (path.startsWith("/uploads/")) {
-    return `${API_URL}${path}`;
+  if (path.startsWith("/uploads/") || path.startsWith("uploads/")) {
+    return `${API_URL}/${path.replace(/^\/+/, "")}`;
   }
 
-  // Image déjà avec le chemin GitHub Pages
   if (path.startsWith("/projet-films/")) {
     return path;
   }
 
-  // Image du dossier public/images
-  if (path.startsWith("/images/")) {
-    return `/projet-films${path}`;
-  }
-
-  // Autre chemin commençant par /
-  if (path.startsWith("/")) {
-    return `/projet-films${path}`;
-  }
-
-  return `/projet-films/${path}`;
+  return `${BASE_URL}${path.replace(/^\/+/, "")}`;
 }
 
 // ============================================================
@@ -992,7 +983,7 @@ function Admin() {
     localStorage.removeItem("user");
 
     window.location.href =
-      "/projet-films/se-connecter";
+      "/projet-films/#/se-connecter";
   }
 
   // ==========================================================
@@ -1017,7 +1008,7 @@ function Admin() {
             className="admin-logout-button"
             onClick={() => {
               window.location.href =
-                "/projet-films/se-connecter";
+                "/projet-films/#/se-connecter";
             }}
           >
             Se connecter
@@ -1044,7 +1035,7 @@ function Admin() {
             className="admin-logout-button"
             onClick={() => {
               window.location.href =
-                "/projet-films/";
+                "/projet-films/#/";
             }}
           >
             Retour à l'accueil

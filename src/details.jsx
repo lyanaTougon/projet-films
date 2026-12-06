@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./details.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const BASE_URL = import.meta.env.BASE_URL;
 
 // ============================================================
@@ -14,6 +14,11 @@ function getImagePath(path) {
     return "";
   }
 
+  // Ancienne adresse locale enregistrée dans la base
+  if (path.startsWith("http://localhost:5000")) {
+    return path.replace("http://localhost:5000", API_URL);
+  }
+
   // URL complète
   if (
     path.startsWith("http://") ||
@@ -22,22 +27,20 @@ function getImagePath(path) {
     return path;
   }
 
+  // Images envoyées via le backend (dossier backend/uploads)
+  if (
+    path.startsWith("/uploads/") ||
+    path.startsWith("uploads/")
+  ) {
+    return `${API_URL}/${path.replace(/^\/+/, "")}`;
+  }
+
   // Déjà avec le chemin GitHub Pages
   if (path.startsWith("/projet-films/")) {
     return path;
   }
 
-  // Image uploadée par l'admin
-  if (path.startsWith("/uploads/")) {
-    return `${API_URL}${path}`;
-  }
-
   // Image présente dans public/images
-  if (path.startsWith("/images/")) {
-    return `${BASE_URL}${path.replace(/^\/+/, "")}`;
-  }
-
-  // Autre chemin
   return `${BASE_URL}${path.replace(/^\/+/, "")}`;
 }
 

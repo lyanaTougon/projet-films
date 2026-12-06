@@ -6,7 +6,7 @@ import "./films.css";
 // CONFIGURATION
 // ============================================================
 
-const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const BASE_URL = import.meta.env.BASE_URL;
 
 // ============================================================
@@ -18,11 +18,24 @@ function getImagePath(path) {
     return "";
   }
 
+  // Ancienne adresse locale enregistrée dans la base
+  if (path.startsWith("http://localhost:5000")) {
+    return path.replace("http://localhost:5000", API_URL);
+  }
+
   if (
     path.startsWith("http://") ||
     path.startsWith("https://")
   ) {
     return path;
+  }
+
+  // Images envoyées via le backend (dossier backend/uploads)
+  if (
+    path.startsWith("/uploads/") ||
+    path.startsWith("uploads/")
+  ) {
+    return `${API_URL}/${path.replace(/^\/+/, "")}`;
   }
 
   if (path.startsWith("/projet-films/")) {

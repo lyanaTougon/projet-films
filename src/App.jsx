@@ -5,7 +5,7 @@
 import { useState, useEffect } from "react";
 
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   NavLink,
@@ -69,11 +69,24 @@ function getImagePath(path) {
     return "";
   }
 
+  // Ancienne adresse locale enregistrée dans la base
+  if (path.startsWith("http://localhost:5000")) {
+    return path.replace("http://localhost:5000", API_URL);
+  }
+
   if (
     path.startsWith("http://") ||
     path.startsWith("https://")
   ) {
     return path;
+  }
+
+  // Images envoyées via le backend (dossier backend/uploads)
+  if (
+    path.startsWith("/uploads/") ||
+    path.startsWith("uploads/")
+  ) {
+    return `${API_URL}/${path.replace(/^\/+/, "")}`;
   }
 
   if (path.startsWith("/projet-films/")) {
@@ -1169,13 +1182,11 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter
-      basename={BASE_URL}
-    >
+    <HashRouter>
       <AppRoutes
         user={user}
       />
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
