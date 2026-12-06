@@ -1,4 +1,5 @@
-﻿name: Deploy
+﻿@'
+name: Deploy
 
 on:
   push:
@@ -22,8 +23,11 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_OMDB_API_KEY: ${{ secrets.VITE_OMDB_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
+'@ | Set-Content -Path .github\workflows\deploy.yml -Encoding utf8
