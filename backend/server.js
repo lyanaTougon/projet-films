@@ -19,7 +19,7 @@ dotenv.config();
 
 const app = express();
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 
 // ============================================================
@@ -35,7 +35,11 @@ const __dirname = path.dirname(__filename);
 // ============================================================
 
 // Autorise React à communiquer avec le backend
-app.use(cors());
+app.use(
+  cors({
+    origin: ["https://lyanatougon.github.io", "http://localhost:5173"],
+  })
+);
 
 // Permet à Express de recevoir du JSON
 app.use(express.json());
